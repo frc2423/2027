@@ -24,6 +24,7 @@ import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.math.kinematics.SwerveDriveKinematics;
 import org.wpilib.math.kinematics.SwerveModulePosition;
 import org.wpilib.math.kinematics.SwerveModuleVelocity;
+import org.wpilib.simulation.OnboardIMUSim;
 import org.wpilib.units.measure.Angle;
 import org.wpilib.units.measure.AngularVelocity;
 
@@ -54,6 +55,9 @@ public class SwerveDrive implements Mechanism {
   private final PIDController xController = new PIDController(0.05, 0, 0);
   private final PIDController yController = new PIDController(0.05, 0, 0);
   private final PIDController headingController = new PIDController(0.05, 0, 0);
+
+  // Simulated gyro yaw, integrated from the module velocities in simulationUpdate()
+  private double simYawRadians = 0.0;
 
   public SwerveDrive() {
     // Enable continuous input on the heading PID controller to handle wraparound.
@@ -97,6 +101,23 @@ public class SwerveDrive implements Mechanism {
     };
   }
 
+  /**
+   * Advances the drivetrain simulation: integrates each module's encoder and turns the simulated
+   * gyro by the chassis rotation the modules produce. Call once per loop in simulation only.
+   *
+   * @param dtSeconds Time since the last update, in seconds.
+   */
+  public void simulationUpdate(double dtSeconds) {
+    frontLeft.simulationUpdate(dtSeconds);
+    frontRight.simulationUpdate(dtSeconds);
+    rearLeft.simulationUpdate(dtSeconds);
+    rearRight.simulationUpdate(dtSeconds);
+
+    ChassisVelocities chassis = kinematics.toChassisVelocities(getModuleVelocities());
+    simYawRadians += chassis.omega * dtSeconds;
+    OnboardIMUSim.setYaw(simYawRadians);
+  }
+
   @Override
   public Command idle() {
     return runRepeatedly(
@@ -118,7 +139,7 @@ public class SwerveDrive implements Mechanism {
   public Command driverControl(XboxController controller) {
     return driveFieldRelative(
         () -> {
-          double x = -controller.getLeftX();
+          double x = -controller.getLeftY();
           double y = -controller.getLeftX();
           double omega = -controller.getRightX();
 

@@ -10,6 +10,7 @@ import static org.wpilib.units.Units.Meters;
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Scheduler;
 import org.wpilib.command3.Trigger;
+import org.wpilib.driverstation.RobotState;
 import org.wpilib.driverstation.XboxController;
 import org.wpilib.epilogue.Epilogue;
 import org.wpilib.epilogue.Logged;
@@ -49,6 +50,14 @@ public class Robot extends OpModeRobot {
 
     // 3. Update telemetry.
     Epilogue.update(this);
+  }
+
+  @Override
+  public void simulationPeriodic() {
+    // Only move the simulated robot while enabled; when disabled the real motors would be off.
+    if (RobotState.isEnabled()) {
+      swerveDrive.simulationUpdate(getPeriod());
+    }
   }
 
   /**

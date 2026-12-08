@@ -45,6 +45,16 @@ public final class SwerveModule {
   }
 
   /**
+   * Advances the simulated drive and turn motors. Call once per loop in simulation only.
+   *
+   * @param dtSeconds Time since the last update, in seconds.
+   */
+  void simulationUpdate(double dtSeconds) {
+    driveMotor.simulationUpdate(dtSeconds);
+    turnMotor.simulationUpdate(dtSeconds);
+  }
+
+  /**
    * Gets the current position of the module.
    *
    * @return The current position of the module.

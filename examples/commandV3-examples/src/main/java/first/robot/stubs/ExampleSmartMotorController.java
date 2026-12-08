@@ -7,7 +7,9 @@ package first.robot.stubs;
 /**
  * A simplified stub class that simulates the API of a common "smart" motor controller.
  *
- * <p>Has no actual functionality.
+ * <p>Has no real hardware functionality. In simulation it acts as an ideal motor: velocity
+ * setpoints are reached instantly, position setpoints are reached instantly, and the encoder
+ * integrates the velocity each time {@link #simulationUpdate(double)} is called.
  */
 public class ExampleSmartMotorController {
   public enum PIDMode {
@@ -16,7 +18,14 @@ public class ExampleSmartMotorController {
     MOVEMENT_WITCHCRAFT
   }
 
+  /** Encoder speed at full throttle in simulation, in encoder units per second. */
+  private static final double SIM_FREE_SPEED = 1.0;
+
   double value;
+
+  // Simulated encoder state
+  private double simPosition;
+  private double simVelocity;
 
   /**
    * Creates a new ExampleSmartMotorController.
@@ -40,14 +49,25 @@ public class ExampleSmartMotorController {
    * @param mode The mode of the PID controller.
    * @param setpoint The controller setpoint.
    */
-  public void setSetpoint(PIDMode mode, double setpoint) {}
+  public void setSetpoint(PIDMode mode, double setpoint) {
+    switch (mode) {
+      case VELOCITY -> simVelocity = setpoint;
+      case POSITION -> {
+        simPosition = setpoint;
+        simVelocity = 0;
+      }
+      default -> {}
+    }
+  }
 
   /**
    * Example method for setting the voltage supplied to the motor.
    *
    * @param volts How many volts to apply to the motor.
    */
-  public void setVoltage(int volts) {}
+  public void setVoltage(int volts) {
+    setThrottle(volts / 12.0);
+  }
 
   /**
    * Places this motor controller in follower mode.
@@ -62,7 +82,7 @@ public class ExampleSmartMotorController {
    * @return The current encoder distance.
    */
   public double getEncoderDistance() {
-    return 0;
+    return simPosition;
   }
 
   /**
@@ -71,14 +91,17 @@ public class ExampleSmartMotorController {
    * @return The current encoder rate.
    */
   public double getEncoderRate() {
-    return 0;
+    return simVelocity;
   }
 
   /** Resets the encoder to zero distance. */
-  public void resetEncoder() {}
+  public void resetEncoder() {
+    simPosition = 0;
+  }
 
   public void setThrottle(double throttle) {
     value = throttle;
+    simVelocity = throttle * SIM_FREE_SPEED;
   }
 
   public double getThrottle() {
@@ -91,7 +114,21 @@ public class ExampleSmartMotorController {
     return false;
   }
 
-  public void disable() {}
+  public void disable() {
+    setThrottle(0);
+  }
 
-  public void stopMotor() {}
+  public void stopMotor() {
+    setThrottle(0);
+  }
+
+  /**
+   * Advances the simulated encoder by integrating the current velocity. Call once per loop in
+   * simulation only.
+   *
+   * @param dtSeconds Time since the last update, in seconds.
+   */
+  public void simulationUpdate(double dtSeconds) {
+    simPosition += simVelocity * dtSeconds;
+  }
 }
