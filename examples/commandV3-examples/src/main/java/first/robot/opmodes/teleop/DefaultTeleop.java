@@ -20,9 +20,9 @@ public class DefaultTeleop implements OpMode {
   public DefaultTeleop(Robot robot) {
     robot.swerveDrive.setDefaultCommand(robot.swerveDrive.driverControl(robot.controller));
 
-    // robot.controller.getY().onTrue(robot.intake.intake());
-    // robot.controller.getAButton().onTrue(robot.intake.stow());
-    // robot.controller.getBButton().whileTrue(robot.intake.agitate());
+    robot.controller.y().onTrue(robot.intake.intake());
+    robot.controller.a().onTrue(robot.intake.stow());
+    robot.controller.b().whileTrue(robot.intake.agitate());
 
     // The right stick is used for turning, but switch to aim assist when the driver presses down
     // on the stick. Un-pressing the stick will return to normal driver control.
@@ -30,11 +30,11 @@ public class DefaultTeleop implements OpMode {
     // target location.
     robot
         .controller
-        .getRightStickButton();
-    //     .whileTrue(
-    //         robot.swerveDrive.aimAssist(
-    //             robot.controller,
-    //             robot.poseEstimator::getEstimatedPose,
-    //             () -> FieldConstants.targetHub().orElseGet(robot.poseEstimator::getEstimatedPose)));
+        .rightStick()
+        .whileTrue(
+            robot.swerveDrive.aimAssist(
+                robot.controller,
+                robot.poseEstimator::getEstimatedPose,
+                () -> FieldConstants.targetHub().orElseGet(robot.poseEstimator::getEstimatedPose)));
   }
 }

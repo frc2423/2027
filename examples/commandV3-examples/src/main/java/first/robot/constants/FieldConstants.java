@@ -7,13 +7,14 @@ package first.robot.constants;
 import java.util.Optional;
 import org.wpilib.driverstation.internal.DriverStationBackend;
 import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.shape.Rectangle2d;
 
 public final class FieldConstants {
   // TODO: Measurements
-  public static final Pose2d RED_HUB_CENTER = new Pose2d();
-  public static final Pose2d BLUE_HUB_CENTER = new Pose2d();
+  public static final Pose2d RED_HUB_CENTER = new Pose2d(9.324, 4.034, Rotation2d.fromDegrees(180));
+  public static final Pose2d BLUE_HUB_CENTER = new Pose2d(4.575, 4.034, Rotation2d.fromDegrees(180));
   public static final Rectangle2d NEUTRAL_ZONE =
       new Rectangle2d(new Translation2d(), new Translation2d());
   public static final Rectangle2d RED_ZONE =

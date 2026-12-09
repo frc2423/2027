@@ -10,6 +10,7 @@ import static org.wpilib.units.Units.Meters;
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Scheduler;
 import org.wpilib.command3.Trigger;
+import org.wpilib.command3.button.CommandXboxController;
 import org.wpilib.driverstation.RobotState;
 import org.wpilib.driverstation.XboxController;
 import org.wpilib.epilogue.Epilogue;
@@ -26,7 +27,7 @@ public class Robot extends OpModeRobot {
   public final Shooter shooter = new Shooter();
   public final Intake intake = new Intake();
   public final PoseEstimator poseEstimator = new PoseEstimator();
-  public final XboxController controller = new XboxController(0);
+  public final CommandXboxController controller = new CommandXboxController(0);
 
   public final Trigger inNeutralZone = new Trigger(() -> poseEstimator.inZone(NEUTRAL_ZONE));
 

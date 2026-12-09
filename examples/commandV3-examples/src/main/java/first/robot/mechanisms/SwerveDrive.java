@@ -11,6 +11,7 @@ import static org.wpilib.units.Units.RadiansPerSecond;
 import java.util.function.Supplier;
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
+import org.wpilib.command3.button.CommandXboxController;
 import org.wpilib.driverstation.XboxController;
 import org.wpilib.epilogue.Logged;
 import first.robot.constants.DriveConstants;
@@ -136,7 +137,7 @@ public class SwerveDrive implements Mechanism {
    * @param controller The driver controller.
    * @return a command that gives the driver full control of the drive
    */
-  public Command driverControl(XboxController controller) {
+  public Command driverControl(CommandXboxController controller) {
     return driveFieldRelative(
         () -> {
           double x = -controller.getLeftY();
@@ -185,7 +186,7 @@ public class SwerveDrive implements Mechanism {
    * @return The aim-assist command.
    */
   public Command aimAssist(
-      XboxController controller, Supplier<Pose2d> robotPose, Supplier<Pose2d> targetPose) {
+      CommandXboxController controller, Supplier<Pose2d> robotPose, Supplier<Pose2d> targetPose) {
     return driveFieldRelative(
         () -> {
           // We use the driver's input to control X and Y speed as normal...
@@ -197,13 +198,15 @@ public class SwerveDrive implements Mechanism {
           Pose2d robot = robotPose.get();
           Pose2d target = targetPose.get();
           Angle targetHeading = angleBetweenPoses(robot, target);
-          AngularVelocity omega =
+          AngularVelocity omega = 
               RadiansPerSecond.of(
                   headingController.calculate(
                       robot.getRotation().getRadians(), targetHeading.in(Radians)));
 
+          AngularVelocity beta = omega.times(30);
+
           return new ChassisVelocities(
-              DriveConstants.MAX_VELOCITY.times(x), DriveConstants.MAX_VELOCITY.times(y), omega);
+              DriveConstants.MAX_VELOCITY.times(x), DriveConstants.MAX_VELOCITY.times(y), beta);
         });
   }
 
